@@ -105,18 +105,25 @@ timeout -k 20 "${CENSUS_VERIFY_TIMEOUT:-600}" "$PY" -m knots_network_crawler ver
 # blocks arrived during the ~30-min pass, making every caught-up node look
 # "behind" purely from clock drift. Fall back to a fresh count only if unset.
 FORK_TIP="${CENSUS_TIP_HEIGHT:-$($CLI getblockcount 2>/dev/null || echo 0)}"
-SENSOR_JSON=$($CLI getpeerinfo 2>/dev/null \
-  | "$PY" -c $'import sys,json,ipaddress\ndef pub(ip):\n try:\n  a=ipaddress.ip_address(ip); return not (a.is_private or a.is_loopback or a.is_link_local)\n except Exception:\n  return ip.endswith(".onion") or ip.endswith(".i2p")\nout=[]\nfor x in json.load(sys.stdin):\n if not x.get("inbound"): continue\n if "knots" not in (x.get("subver","") or "").lower(): continue\n if (x.get("startingheight") or 0) < 961640: continue\n a=x.get("addr","")\n ip=a.rsplit(":",1)[0].strip("[]") if a.count(":")==1 else a.strip("[]")\n if pub(ip): out.append(a)\nprint(json.dumps(out))' \
-  || echo "[]")
+# Inbound peers verified BY CHAIN (synced_headers near our tip) are the only
+# window onto non-listening nodes. Log a sample now; sensor.timer adds one every
+# 10 min so the estimate uses a 24h median instead of one snapshot.
+SENSOR_LOG="$ROOT/data/sensor.jsonl"
+PEERS_TMP=$(mktemp)
+$CLI getpeerinfo > "$PEERS_TMP" 2>/dev/null || echo "[]" > "$PEERS_TMP"
+"$PY" -m knots_network_crawler.sensor record --log "$SENSOR_LOG" < "$PEERS_TMP" >/dev/null 2>&1 || true
+SENSOR_JSON=$("$PY" -c $'import sys,json\nfrom knots_network_crawler.sensor import fork_inbound\nprint(json.dumps([p["host"] for p in fork_inbound(json.load(open(sys.argv[1]))) if p["id"]]))' "$PEERS_TMP" 2>/dev/null || echo "[]")
+rm -f "$PEERS_TMP"
 
 # --- export data.json + update registry + prune old DB rows ---
 GEN_TS=$(date +%s)
-FORK_TIP="$FORK_TIP" SENSOR="$SENSOR_JSON" GEN_TS="$GEN_TS" DB="$DB" OUT="$WEB/data.json" \
+FORK_TIP="$FORK_TIP" SENSOR="$SENSOR_JSON" SENSOR_LOG="$SENSOR_LOG" GEN_TS="$GEN_TS" DB="$DB" OUT="$WEB/data.json" \
 INTERVAL="$INTERVAL" WEB="$WEB" REG_KEEP_DAYS="${CENSUS_KEEP_DAYS:-90}" \
 ACTIVE_HOURS="${CENSUS_ACTIVE_HOURS:-48}" "$PY" - <<'PYEOF'
 import os, json
 from datetime import datetime, timezone
 from knots_network_crawler.census import db_reachable_nodes, write_census
+from knots_network_crawler.sensor import estimate
 from knots_network_crawler.registry import update_registry, load_active_nodes, registry_count, prune_db, write_seeds
 gen = int(os.environ["GEN_TS"])
 reg_csv = os.path.join(os.environ["WEB"], "registry.csv")
@@ -128,18 +135,21 @@ reg = update_registry(reg_csv, pass_nodes, now_iso)
 
 # 2) build the dashboard from the PERSISTENT registry's active set (not just this pass)
 active = load_active_nodes(reg_csv, gen, active_hours=int(os.environ["ACTIVE_HOURS"]))
+est = estimate(os.environ["SENSOR_LOG"], [n["ip"] for n in active], len(active), now=gen)
 d = write_census(
     active, os.environ["OUT"], generated_ts=gen,
     fork_tip=int(os.environ["FORK_TIP"]) or None,
     sensor_peers=json.loads(os.environ["SENSOR"]),
     interval_seconds=int(os.environ["INTERVAL"]),
     all_time=registry_count(reg_csv),
+    estimate=est,
 )
 pruned = prune_db(os.environ["DB"], gen, keep_days=int(os.environ["REG_KEEP_DAYS"]))
 
 # 3) publish the HTTP seed list (no-VPS equivalent of a DNS seed) from the registry
 seeds = write_seeds(reg_csv, os.environ["WEB"], gen)
 print(f"pass: {len(pass_nodes)} verified this run | dashboard: {d['fork_reachable']} active / {d['countries_count']} countries / tip {d['fork_tip']}")
+print(f"estimate: {est['total']} total ({est['hidden']} non-listening; median inbound {est['inbound_median']} over {est['samples']} samples, {est['unique_seen']} unique in {est['unique_days']}d)")
 print(f"registry: {reg['total']} unique ({reg['new']} new) | pruned {pruned} DB rows")
 print(f"seeds: {seeds['stable']} stable / {seeds['all']} total published")
 PYEOF

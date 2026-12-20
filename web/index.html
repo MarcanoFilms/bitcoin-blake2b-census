@@ -169,7 +169,10 @@ body.embed .map-bar .full{display:inline}
   <footer>
     Sovereign crawler · BLAKE2b membership verified against activation anchor <span id="anchor" style="font-family:var(--mono)"></span> · updated <span id="upd">—</span><br>
     Figures cover <b>reachable</b> nodes (accept inbound) — a floor on the real network.
-    The estimate includes non-listening nodes seen by our own node.<br>
+    <span id="method">Total estimate: most nodes don't accept inbound, so no crawler can reach them — they only appear when they connect to us.
+    Every node keeps 10 outbound slots (8 full-relay + 2 block-relay-only) spread over the reachable set, so
+    non-listening ≈ chain-verified inbound to our node × reachable ÷ 10 (24h median, sampled every 10 min).
+    Distinct non-listening nodes seen in 7 days set a hard floor. The inputs are published in <a href="data.json">data.json</a> (<code>estimate</code>).</span><br>
     Bootstrap from the network: <a href="seeds.txt">seeds.txt</a> (stable nodes) ·
     <a href="seeds-all.txt">seeds-all.txt</a> · <a href="registry.csv">registry.csv</a> · <a href="nodes.csv">nodes.csv</a><br>
     <!-- TODO: point the name to marcanotrades.com once that site is live; keep the X link. -->
@@ -249,7 +252,9 @@ function render(d){
       <div class="hint">BLAKE2b, chain-verified · seen in 48h</div></div>
     <div class="card stat"><div class="label">Total estimate</div>
       <div class="val purple">${fmt(d.total_estimate)}</div>
-      <div class="hint">+${fmt(d.non_listening_seen)} non-listening seen</div></div>
+      <div class="hint" title="${d.estimate ? `Non-listening nodes can't be crawled; they only show up when they connect to us. Each node keeps ${d.estimate.outbound_slots} outbound slots spread over the reachable set, so hidden ≈ inbound × reachable / ${d.estimate.outbound_slots}. Median of ${d.estimate.samples} samples over ${d.estimate.window_hours}h: ${d.estimate.inbound_median} chain-verified inbound. ${d.estimate.unique_seen} distinct non-listening nodes seen in ${d.estimate.unique_days} days.` : ''}">${d.estimate
+        ? `${fmt(d.fork_reachable)} reachable + ~${fmt(d.estimate.hidden)} non-listening · <a href="#method">how</a>`
+        : `+${fmt(d.non_listening_seen)} non-listening seen`}</div></div>
     <div class="card stat"><div class="label">Countries</div>
       <div class="val">${fmt(d.countries_count)}</div>
       <div class="hint">geographic distribution</div></div>

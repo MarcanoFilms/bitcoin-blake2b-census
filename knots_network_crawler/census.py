@@ -76,7 +76,7 @@ def build_census(nodes: List[dict], generated_ts: int, fork_tip: Optional[int] =
                  sensor_peers: Optional[list] = None,
                  fork_headline: str = "8-30 NYPost Deride And Conquer",
                  anchor_height: int = 961640, interval_seconds: int = 7200,
-                 all_time: int = 0) -> dict:
+                 all_time: int = 0, estimate: Optional[dict] = None) -> dict:
     """Build the dashboard dict from a list of node records (the active registry set)."""
     reachable = nodes
     heights = [n["height"] for n in reachable if n.get("height")]
@@ -137,7 +137,9 @@ def build_census(nodes: List[dict], generated_ts: int, fork_tip: Optional[int] =
         "fork_total": all_time or len(reachable),
         "fork_reachable": len(reachable),
         "non_listening_seen": non_listening,
-        "total_estimate": len(reachable) + non_listening,
+        "total_estimate": (estimate["total"] if estimate
+                           else len(reachable) + non_listening),
+        "estimate": estimate,
         "heights": height_buckets,
         "services": services,
         "by_country": dict(by_country.most_common()),
@@ -162,6 +164,7 @@ def append_history(out_path: str, data: dict, max_points: int = 2160) -> None:
         hist.append({
             "t": data["generated"], "reachable": data["fork_reachable"],
             "estimate": data["total_estimate"], "countries": data["countries_count"],
+            "hidden": (data.get("estimate") or {}).get("hidden"),
             "tip": data["fork_tip"],
         })
         hist = hist[-max_points:]
@@ -190,9 +193,10 @@ def write_census(nodes: List[dict], out_path: str, generated_ts: int,
                  fork_tip: Optional[int] = None, sensor_peers: Optional[list] = None,
                  fork_headline: str = "8-30 NYPost Deride And Conquer",
                  anchor_height: int = 961640, interval_seconds: int = 7200,
-                 all_time: int = 0) -> dict:
+                 all_time: int = 0, estimate: Optional[dict] = None) -> dict:
     data = build_census(nodes, generated_ts, fork_tip, sensor_peers,
-                        fork_headline, anchor_height, interval_seconds, all_time)
+                        fork_headline, anchor_height, interval_seconds, all_time,
+                        estimate)
     with open(out_path, "w") as f:
         json.dump(data, f, separators=(",", ":"))
     append_history(out_path, data)

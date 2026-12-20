@@ -1,0 +1,8 @@
+[Unit]
+Description=BLAKE2b census: sample chain-verified inbound peers (non-listening estimator)
+
+[Service]
+Type=oneshot
+Nice=10
+Environment=BITCOIN_DATADIR=/mnt/t7/asus-fullnode/bitcoin
+ExecStart=/home/marcano/Projects/knots-network-crawler/scripts/sensor_sample.sh
