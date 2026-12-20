@@ -54,3 +54,6 @@ data/*.db-journal
 # Durable records we DO want on GitHub (override *.csv / *.json above)
 !web/registry.csv
 !web/history.json
+
+# inbound sensor log (peer IPs) — never publish
+data/sensor.jsonl*
