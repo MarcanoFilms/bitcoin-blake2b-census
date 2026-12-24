@@ -148,15 +148,94 @@ body.embed .map-bar .full{display:inline}
 .headline .hl{font-family:var(--mono);font-size:1.5rem;font-weight:600;color:var(--gold-hi);
   background:linear-gradient(90deg,rgba(212,160,23,.10),rgba(212,160,23,.02));border-left:3px solid var(--cyan);border-radius:8px;
   padding:16px 20px;text-shadow:0 0 18px var(--cyan-glow)}
+/* ---- phones ---- */
+.m-only{display:none}
+.more-btn{display:none}
+@media(max-width:640px){
+  :root{--text-muted:#968B73}
+  .m-only{display:initial} .d-only{display:none}
+  body:not(.embed){padding:16px 12px 48px}
+  header{display:grid;grid-template-columns:48px 1fr;gap:4px 12px;margin-bottom:0}
+  .logo{width:48px;height:48px}
+  .hd-text{display:contents}
+  .hd-title{align-self:center}
+  .brand{font-size:.62rem;letter-spacing:.2em}
+  h1{font-size:1.4rem;line-height:1.15}
+  .sub{grid-column:1/-1;font-size:.84rem;line-height:1.45;margin-top:6px}
+  .hdr-right{grid-column:1/-1;margin:6px 0 0;flex-direction:row;align-items:center;gap:10px}
+  .refresh{text-align:left;font-size:.7rem}
+  /* numbers first, headline right after them */
+  #app{display:flex;flex-direction:column}
+  #app>*{order:2} #app>.stats{order:0} #app>.headline{order:1}
+  .headline{margin-top:12px}
+  .headline .hl{font-size:1.05rem;padding:10px 12px}
+  .headline .hint{font-size:.8rem;line-height:1.45;color:var(--text-2)}
+  .grid{gap:12px;margin-top:12px!important}
+  .grid>*{min-width:0}
+  .stats{grid-template-columns:1fr 1fr;gap:10px;margin-top:16px!important}
+  .stats .card:last-child{grid-column:1/-1}
+  .card{padding:14px;backdrop-filter:none;border-radius:12px}
+  .card h2{font-size:.74rem;margin-bottom:12px;flex-wrap:wrap}
+  .stat .label{font-size:.64rem;letter-spacing:.08em}
+  .stat .val,.stat .val[style*="1.7rem"]{font-size:1.65rem!important;margin-top:4px}
+  .stat .hint{font-size:.74rem;line-height:1.4;margin-top:4px}
+  .hint{font-size:.76rem;line-height:1.45;color:var(--text-2)}
+  .svc{grid-template-columns:repeat(3,1fr);gap:8px}
+  .svc.four{grid-template-columns:repeat(4,1fr)}
+  .svc .b{padding:10px 8px}
+  .svc .b .n{font-size:1.15rem}
+  .svc .b .l{font-size:.68rem}
+  /* bars: full label above its bar, long lists folded */
+  .bar{display:grid;grid-template-columns:1fr auto;gap:5px 10px;padding:8px 0}
+  .bar .name{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+  .bar .barwrap{grid-column:1/-1;grid-row:2}
+  .bar .fill{height:6px}
+  .bars:not(.open) .bar:nth-child(n+6){display:none}
+  .more-btn{display:block;width:100%;min-height:44px;margin-top:8px;border-radius:9px;border:1px solid var(--border);
+    background:rgba(255,255,255,.03);color:var(--cyan);font-family:var(--mono);font-size:.78rem;cursor:pointer}
+  /* map: controls and node details sit below it instead of covering it */
+  body:not(.embed) .map-wrap{overflow:visible;border:0;background:none}
+  body:not(.embed) .map-wrap svg{border:1px solid var(--border);border-radius:10px;background:rgba(212,160,23,.025)}
+  body:not(.embed) .map-wrap{display:flex;flex-direction:column}
+  body:not(.embed) .map-ctl{position:static;order:1;flex-direction:row;gap:8px;margin-top:8px}
+  body:not(.embed) .map-ctl button{flex:1;height:44px;font-size:1.1rem!important}
+  body:not(.embed) .map-pop{position:relative;order:2;max-width:none;margin-top:8px;box-shadow:none}
+  .map-pop .x{top:0;right:0;width:44px;height:40px;display:grid;place-items:center;font-size:1.3rem}
+  .map-pop .t{padding-right:40px}
+  body:not(.embed) .map-pop ul{max-height:none}
+  .map-bar{line-height:1.7}
+  /* explorer: one block per node instead of an eight-column table */
+  .expq{font-size:16px;min-height:44px;margin-bottom:8px}
+  .m-sort{display:flex;gap:8px;margin-bottom:4px}
+  .m-sort select,.m-sort button{min-height:44px;border-radius:8px;border:1px solid var(--border);background:var(--bg-dark);
+    color:var(--text);font-family:var(--mono);font-size:16px;padding:0 12px}
+  .m-sort select{flex:1;min-width:0} .m-sort button{flex:0 0 48px;color:var(--cyan)}
+  .tbl-wrap{max-height:none;overflow:visible}
+  .tbl-wrap table,.tbl-wrap tbody{display:block}
+  .tbl-wrap thead{display:none}
+  .tbl-wrap tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 12px;padding:11px 0;border-bottom:1px solid var(--border)}
+  .tbl-wrap td{padding:0;border:0;font-size:.78rem}
+  .tbl-wrap td:empty{display:none}
+  .tbl-wrap td.ip{order:-2;flex:1 0 calc(100% - 70px);max-width:calc(100% - 70px);font-size:.84rem;font-weight:600;overflow-wrap:anywhere}
+  .tbl-wrap td.net{order:-1;flex:0 0 50px;margin-left:auto;text-align:right;font-family:var(--mono);font-size:.7rem;white-space:nowrap}
+  .tbl-wrap td.loc,.tbl-wrap td.ver{flex:1 0 100%;overflow-wrap:anywhere}
+  .tbl-wrap td[data-l]::before{content:attr(data-l) " ";color:var(--text-muted);font-family:var(--mono);font-size:.7rem}
+  .pager{flex-wrap:wrap;gap:8px;justify-content:center}
+  .pager>span:first-child{flex:1 0 100%;text-align:center}
+  .pager>span:last-child{display:flex;align-items:center;justify-content:space-between;width:100%}
+  .pager button{min-height:44px;padding:0 18px}
+  footer{margin-top:24px;font-size:.78rem}
+  footer a{display:inline-block;padding:5px 0}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <img class="logo" src="assets/logo.png" alt="Marcano Trades" width="64" height="64">
-    <div>
-      <div class="brand"><a href="https://x.com/MarcanoFilms">Marcano Trades</a> · 🦉</div>
-      <h1><span class="b2b">XBT</span> Node Census</h1>
+    <div class="hd-text">
+      <div class="hd-title"><div class="brand"><a href="https://x.com/MarcanoFilms">Marcano Trades</a> · 🦉</div>
+      <h1><span class="b2b">XBT</span> Node Census</h1></div>
       <div class="sub">The Bitcoin (BLAKE2b) network, measured by our own crawler and node. Membership verified by chain, not by user agent.</div>
     </div>
     <div class="hdr-right">
@@ -199,36 +278,40 @@ function humanDur(s){
   return `${sec}s`;
 }
 
-let _gen = 0, _interval = 7200;
+const phone = matchMedia('(max-width:640px)');
+// Layout-dependent pieces (chart size, page length, dot size) are redrawn on rotate.
+phone.addEventListener('change', ()=>{ _mapVB=null; expState.page=0; load(); });
+let _gen = 0, _next = 0;
 function tickRefresh(){
   if(!_gen) return;
   const now = Date.now()/1000;
   const ago = now - _gen;
-  // The crawler runs on a clock-aligned cadence (interval_seconds, e.g. every 2h
-  // on even hours, local time). Next run = next midnight-based multiple of the
-  // period — robust across the day boundary.
-  const periodMs = Math.max(1, _interval) * 1000;
-  const d = new Date();
-  const midnight = new Date(d); midnight.setHours(0,0,0,0);
-  const sinceMid = d.getTime() - midnight.getTime();
-  const nextMs = midnight.getTime() + Math.ceil((sinceMid + 500) / periodMs) * periodMs;
-  const next = nextMs/1000 - now;
+  const next = _next - now;
   const el = document.getElementById('refresh');
-  el.innerHTML = `updated <b>${humanDur(ago)} ago</b> · next run <b>${humanDur(next)}</b>`;
+  el.innerHTML = `updated <b>${humanDur(ago)} ago</b> · ${next > 0 ? `next run in <b>${humanDur(next)}</b>` : '<b>run in progress</b>'}`;
 }
 setInterval(tickRefresh, 1000);
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-function bars(obj, max, label=x=>x){
+const _open = new Set(); // bar lists unfolded on phones, kept across refreshes
+function toggleBars(btn, id){
+  const open = btn.previousElementSibling.classList.toggle('open');
+  open ? _open.add(id) : _open.delete(id);
+  btn.textContent = open ? 'Show less' : btn.dataset.more;
+  btn.setAttribute('aria-expanded', open);
+}
+function bars(id, obj, max, label=x=>x){
   const entries = Object.entries(obj||{}).slice(0,max);
   const top = entries.length ? entries[0][1] : 1;
-  return entries.map(([k,v])=>`
+  if(!entries.length) return '<div class="hint">no data</div>';
+  const open = _open.has(id), more = `Show all ${entries.length}`;
+  return `<div class="bars${open?' open':''}">` + entries.map(([k,v])=>`
     <div class="bar">
       <span class="name" title="${esc(k)}">${esc(label(k))}</span>
       <span class="barwrap"><span class="fill" style="width:${Math.max(6, v/top*100)}%"></span></span>
       <span class="n">${fmt(v)}</span>
-    </div>`).join('') || '<div class="hint">no data</div>';
+    </div>`).join('') + '</div>' + (entries.length>5 ? `<button type="button" class="more-btn" data-more="${more}" aria-expanded="${open}" onclick="toggleBars(this,'${id}')">${open?'Show less':more}</button>` : '');
 }
 
 // Version strings are long (/Satoshi:29.4.2/Knots:20260508/) — strip the wrapping
@@ -236,14 +319,14 @@ function bars(obj, max, label=x=>x){
 const verLabel = s => String(s).replace(/^\/|\/$/g,'').replace(/^Satoshi:/,'');
 
 function render(d){
-  _gen = d.generated; _interval = d.interval_seconds || 7200;
+  _gen = d.generated; _next = d.next_run || d.generated + (d.interval_seconds || 7200);
   document.getElementById('upd').textContent = new Date(d.generated*1000).toLocaleString('en-US');
   if(d.anchor_height) document.getElementById('anchor').textContent = '#'+fmt(d.anchor_height);
   tickRefresh();
   const countryLabel = cc => `${CC(cc)} ${cc}`;
   const headline = d.fork_headline ? `
   <div class="card headline">
-    <h2 style="margin-bottom:10px">Canonical headline · <span style="color:var(--green)">consensus</span></h2>
+    <h2 style="margin-bottom:10px"><span>Canonical headline · <span style="color:var(--green)">consensus</span></span></h2>
     <div class="hl">${d.fork_headline}</div>
     <div class="hint" style="margin-top:8px">Etched into the coinbase of activation block #${fmt(d.anchor_height)}. Every node in this census accepted exactly this block — detection verifies it by chain.</div>
   </div>` : '';
@@ -283,7 +366,7 @@ function render(d){
 
   <div class="grid cols" style="margin-top:16px">
     <div class="card"><h2>Network types</h2>
-      <div class="svc">
+      <div class="svc four">
         <div class="b"><div class="n" style="color:var(--cyan)">${fmt((d.by_network||{}).ipv4||0)}</div><div class="l">IPv4</div></div>
         <div class="b"><div class="n" style="color:var(--purple)">${fmt((d.by_network||{}).ipv6||0)}</div><div class="l">IPv6</div></div>
         <div class="b"><div class="n">${fmt((d.by_network||{}).tor||0)}</div><div class="l">Tor</div></div>
@@ -294,22 +377,22 @@ function render(d){
   </div>
 
   <div class="grid cols" style="margin-top:16px">
-    <div class="card"><h2>Top countries</h2>${bars(d.by_country,10,countryLabel)}</div>
-    <div class="card"><h2>Versions</h2>${bars(d.by_version,15,verLabel)}</div>
+    <div class="card"><h2>Top countries</h2>${bars('country',d.by_country,10,countryLabel)}</div>
+    <div class="card"><h2>Versions</h2>${bars('version',d.by_version,15,verLabel)}</div>
   </div>
 
   <div class="grid" style="margin-top:16px">
-    <div class="card"><h2>Hosting / ASN</h2>${bars(d.by_asn,12)}</div>
+    <div class="card"><h2>Hosting / ASN</h2>${bars('asn',d.by_asn,12)}</div>
   </div>
 
   <div class="grid" style="margin-top:16px">
-    <div class="card card-map"><h2>Node map <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-muted)">· scroll to zoom, drag to pan, click a dot</span></h2><div id="nodemap"></div></div>
+    <div class="card card-map"><h2>Node map <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-muted)"><span class="d-only">· scroll to zoom, drag to pan, click a dot</span><span class="m-only">pinch to zoom, tap a dot</span></span></h2><div id="nodemap"></div></div>
   </div>
 
   <div class="grid" style="margin-top:16px">
     <div class="card">
       <h2>Node explorer</h2>
-      <input id="expq" class="expq" type="search" placeholder="filter by IP, country, city, version, ASN…" oninput="expState.q=this.value;expState.page=0;renderExplorer()">
+      <input id="expq" class="expq" type="search" value="${esc(expState.q)}" placeholder="filter by IP, country, city, version, ASN…" oninput="expState.q=this.value;expState.page=0;renderExplorer()">
       <div id="explorer"></div>
     </div>
   </div>`;
@@ -327,7 +410,7 @@ function drawTrend(hist){
     el.innerHTML = '<div class="hint">collecting… (a point per hour; the line appears once there are a few)</div>';
     return;
   }
-  const W=680, H=140, pad=28;
+  const W=phone.matches?330:680, H=phone.matches?150:140, pad=phone.matches?20:28;
   const xs = hist.map(p=>p.t), ys = hist.map(p=>p.reachable||0);
   const est = hist.map(p=>p.estimate||0);
   const x0=Math.min(...xs), x1=Math.max(...xs), ymax=Math.max(...est,...ys,1);
@@ -406,7 +489,7 @@ function renderMap(nodes){
   let i=0;
   const dots = [...places.values()].map(p=>{
     const col = netColor(p.nodes[0].net);
-    const r = 4.5 + Math.min(p.nodes.length-1,8)*0.5;
+    const r = (phone.matches?6.5:4.5) + Math.min(p.nodes.length-1,8)*0.5;
     return `<circle data-i="${i++}" cx="${mpx(p.lon).toFixed(1)}" cy="${mpy(p.lat).toFixed(1)}" r="${r}" data-r="${r}"
      fill="${col}" fill-opacity=".9" stroke="${col}" stroke-opacity=".3" stroke-width="5"/>`;
   }).join('');
@@ -436,6 +519,8 @@ function renderMap(nodes){
     const z = MAP_W/vb.w, k = 1/Math.sqrt(z);
     svg.querySelectorAll('circle').forEach(c=>{ c.setAttribute('r',(parseFloat(c.dataset.r)*k).toFixed(2)); c.setAttribute('stroke-width',(5*k).toFixed(2)); });
     const land=svg.querySelector('.land'); if(land) land.setAttribute('stroke-width',(0.6*k).toFixed(2));
+    // At full view one finger scrolls the page; once zoomed in it pans the map.
+    svg.style.touchAction = vb.w<MAP_W ? 'none' : 'pan-y';
     _mapVB={...vb};
   }
   const toSvg = (cx,cy) => { const b=svg.getBoundingClientRect(); return [vb.x+(cx-b.left)/b.width*vb.w, vb.y+(cy-b.top)/b.height*vb.h]; };
@@ -449,17 +534,46 @@ function renderMap(nodes){
   wrap.querySelectorAll('.map-ctl button').forEach(b=>b.addEventListener('click',()=>{
     if(b.dataset.z==='in') zoomAt(1.5); else if(b.dataset.z==='out') zoomAt(1/1.5); else { closePop(); vb={x:0,y:0,w:MAP_W,h:MAP_H}; apply(); }
   }));
-  let drag=null;
-  svg.addEventListener('pointerdown', e=>{ if(e.button!==0) return; drag={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y,moved:false}; svg.setPointerCapture(e.pointerId); });
+  let drag=null, pinch=null;
+  const pts = new Map(); // active pointers, for two-finger zoom
+  const span = () => { const [a,b]=[...pts.values()]; return {d:Math.hypot(a.x-b.x,a.y-b.y)||1, x:(a.x+b.x)/2, y:(a.y+b.y)/2}; };
+  svg.addEventListener('touchstart', e=>{ if(e.touches.length>1) e.preventDefault(); }, {passive:false});
+  svg.addEventListener('touchmove', e=>{ if(e.touches.length>1) e.preventDefault(); }, {passive:false});
+  svg.addEventListener('pointerdown', e=>{
+    if(e.button!==0) return;
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); svg.setPointerCapture(e.pointerId);
+    if(pts.size===2){ drag=null; pinch=span(); return; }
+    if(pts.size===1) drag={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y,moved:false};
+  });
   svg.addEventListener('pointermove', e=>{
-    if(!drag) return; const b=svg.getBoundingClientRect();
+    if(!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const b=svg.getBoundingClientRect();
+    if(pinch && pts.size===2){
+      const n=span(); zoomAt(n.d/pinch.d, n.x, n.y);
+      vb.x-=(n.x-pinch.x)/b.width*vb.w; vb.y-=(n.y-pinch.y)/b.height*vb.h; apply();
+      pinch=n; return;
+    }
+    if(!drag) return;
     const dx=(e.clientX-drag.x)/b.width*vb.w, dy=(e.clientY-drag.y)/b.height*vb.h;
-    if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>3){ drag.moved=true; svg.classList.add('dragging'); closePop(); }
+    if(!drag.moved && Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)<=(e.pointerType==='touch'?8:3)) return;
+    if(!drag.moved){ drag.moved=true; svg.classList.add('dragging'); closePop(); }
     vb.x=drag.vx-dx; vb.y=drag.vy-dy; apply();
   });
-  const endDrag = e => { if(!drag) return; const moved=drag.moved; drag=null; svg.classList.remove('dragging');
-    if(!moved){ const c = e.target.closest && e.target.closest('circle'); if(c) openPop(c); else closePop(); } };
-  svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', ()=>{drag=null; svg.classList.remove('dragging');});
+  // Fingers are wider than dots: take the closest dot within reach of the tap.
+  function dotAt(e){
+    if(e.pointerType!=='touch') return document.elementFromPoint(e.clientX,e.clientY)?.closest('circle');
+    let best=null, bd=22;
+    svg.querySelectorAll('circle').forEach(c=>{ const r=c.getBoundingClientRect(), d=Math.hypot(r.left+r.width/2-e.clientX, r.top+r.height/2-e.clientY); if(d<bd){bd=d;best=c;} });
+    return best;
+  }
+  const endPtr = (e, tap) => {
+    pts.delete(e.pointerId); svg.classList.remove('dragging');
+    if(pinch){ if(pts.size<2) pinch=null; drag=null; return; }
+    const d=drag; drag=null;
+    if(tap && d && !d.moved){ const c=dotAt(e); if(c) openPop(c); else closePop(); }
+  };
+  svg.addEventListener('pointerup', e=>endPtr(e,true)); svg.addEventListener('pointercancel', e=>endPtr(e,false));
   function closePop(){ const p=wrap.querySelector('.map-pop'); if(p) p.remove(); }
   function openPop(c){
     closePop();
@@ -473,6 +587,7 @@ function renderMap(nodes){
     div.innerHTML=`<span class="x" title="Close">×</span><div class="t">${CC(p.cc)} ${esc(p.city||'')}${p.city&&p.country?', ':''}${esc(p.country||'')} <span>— ${ns.length} node${ns.length>1?'s':''}</span></div><ul>${li}</ul>${more}`;
     div.querySelector('.x').addEventListener('click', closePop);
     wrap.appendChild(div);
+    if(phone.matches && !document.body.classList.contains('embed')) return; // stacked below the map by CSS
     // position next to the dot, clamped inside the map
     const wb=wrap.getBoundingClientRect(), cb=c.getBoundingClientRect();
     let x=cb.left-wb.left+cb.width+10, y=cb.top-wb.top-12;
@@ -510,21 +625,23 @@ function renderExplorer(){
   rows=rows.slice().sort((a,b)=>{let x=a[k],y=b[k];
     if(x==null)return 1; if(y==null)return -1;
     if(typeof x==='string')return dir*x.localeCompare(y); return dir*((x>y)-(x<y));});
-  const total=rows.length, per=expState.per, pages=Math.max(1,Math.ceil(total/per));
+  const total=rows.length, per=phone.matches?10:expState.per, pages=Math.max(1,Math.ceil(total/per));
   if(expState.page>=pages) expState.page=pages-1; if(expState.page<0) expState.page=0;
   const page=rows.slice(expState.page*per,(expState.page+1)*per);
   const arr=k2=>k===k2?`<span class="arr">${dir>0?'▲':'▼'}</span>`:'';
   const th=(k2,lbl,st='')=>`<th class="sortable" style="${st}" onclick="expSort('${k2}')">${lbl}${arr(k2)}</th>`;
-  el.innerHTML=`<div class="tbl-wrap"><table>
+  const opts=[['latency_ms','Latency'],['height','Height'],['country','Country'],['subversion','Version'],['first_seen','First seen'],['net','Network'],['ip','IP']];
+  const sorter=phone.matches?`<div class="m-sort"><select aria-label="Sort nodes by" onchange="expSort(this.value)">${opts.map(([v,l])=>`<option value="${v}"${v===k?' selected':''}>Sort: ${l}</option>`).join('')}</select><button type="button" aria-label="Reverse order" onclick="expSort('${k}')">${dir>0?'▲':'▼'}</button></div>`:'';
+  el.innerHTML=`${sorter}<div class="tbl-wrap"><table>
     <thead><tr>${th('net','NET')}${th('ip','IP')}${th('country','COUNTRY')}${th('subversion','VERSION')}${th('height','HEIGHT')}${th('latency_ms','LAT ms')}${th('first_seen','SEEN')}<th>FLAGS</th></tr></thead>
     <tbody>${page.map(n=>`<tr>
-      <td><span class="netdot" style="background:${netColor(n.net)}"></span>${n.net}</td>
+      <td class="net"><span class="netdot" style="background:${netColor(n.net)}"></span>${n.net}</td>
       <td class="ip">${esc(n.ip)}</td>
-      <td>${CC(n.cc)} ${esc(n.city||n.country||'')}</td>
-      <td style="font-family:var(--mono);font-size:.76rem" title="${esc(n.subversion||'')}">${esc((n.subversion||'').replace(/^\/|\/$/g,''))}</td>
-      <td style="font-family:var(--mono)">${fmt(n.height)}</td>
-      <td style="font-family:var(--mono)">${n.latency_ms!=null?Math.round(n.latency_ms):'—'}</td>
-      <td title="first seen ${esc(n.first_seen||'')}">${agoShort(n.first_seen)}</td>
+      <td class="loc">${CC(n.cc)} ${esc(n.city||n.country||'')}</td>
+      <td class="ver" style="font-family:var(--mono);font-size:.76rem" title="${esc(n.subversion||'')}">${esc((n.subversion||'').replace(/^\/|\/$/g,''))}</td>
+      <td data-l="height" style="font-family:var(--mono)">${fmt(n.height)}</td>
+      <td data-l="lat ms" style="font-family:var(--mono)">${n.latency_ms!=null?Math.round(n.latency_ms):'—'}</td>
+      <td data-l="seen" title="first seen ${esc(n.first_seen||'')}">${agoShort(n.first_seen)}</td>
       <td>${!n.v2?'<span class="tag legacy">v1</span> ':''}${n.pruned?'<span class="tag pruned">pruned</span>':''}</td></tr>`).join('')}</tbody>
     </table></div>
     <div class="pager"><span>${total} nodes${q?' (filtered)':''}</span>

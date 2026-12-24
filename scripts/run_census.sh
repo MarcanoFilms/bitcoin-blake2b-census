@@ -4,6 +4,9 @@
 # not depend on any third-party seed. Meant to run on a timer.
 set -euo pipefail
 
+# The timer counts its period from the start of the pass, not from its end.
+STARTED_TS=$(date +%s)
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PY="$ROOT/.venv/bin/python"
 DB="$ROOT/data/census.db"
@@ -118,7 +121,7 @@ rm -f "$PEERS_TMP"
 # --- export data.json + update registry + prune old DB rows ---
 GEN_TS=$(date +%s)
 FORK_TIP="$FORK_TIP" SENSOR="$SENSOR_JSON" SENSOR_LOG="$SENSOR_LOG" GEN_TS="$GEN_TS" DB="$DB" OUT="$WEB/data.json" \
-INTERVAL="$INTERVAL" WEB="$WEB" REG_KEEP_DAYS="${CENSUS_KEEP_DAYS:-90}" \
+INTERVAL="$INTERVAL" STARTED_TS="$STARTED_TS" WEB="$WEB" REG_KEEP_DAYS="${CENSUS_KEEP_DAYS:-90}" \
 ACTIVE_HOURS="${CENSUS_ACTIVE_HOURS:-48}" "$PY" - <<'PYEOF'
 import os, json
 from datetime import datetime, timezone
@@ -141,6 +144,7 @@ d = write_census(
     fork_tip=int(os.environ["FORK_TIP"]) or None,
     sensor_peers=json.loads(os.environ["SENSOR"]),
     interval_seconds=int(os.environ["INTERVAL"]),
+    next_run=int(os.environ["STARTED_TS"]) + int(os.environ["INTERVAL"]),
     all_time=registry_count(reg_csv),
     estimate=est,
 )

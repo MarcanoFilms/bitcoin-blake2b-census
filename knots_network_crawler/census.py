@@ -76,7 +76,8 @@ def build_census(nodes: List[dict], generated_ts: int, fork_tip: Optional[int] =
                  sensor_peers: Optional[list] = None,
                  fork_headline: str = "8-30 NYPost Deride And Conquer",
                  anchor_height: int = 961640, interval_seconds: int = 7200,
-                 all_time: int = 0, estimate: Optional[dict] = None) -> dict:
+                 all_time: int = 0, estimate: Optional[dict] = None,
+                 next_run: Optional[int] = None) -> dict:
     """Build the dashboard dict from a list of node records (the active registry set)."""
     reachable = nodes
     heights = [n["height"] for n in reachable if n.get("height")]
@@ -131,6 +132,7 @@ def build_census(nodes: List[dict], generated_ts: int, fork_tip: Optional[int] =
     return {
         "generated": generated_ts,
         "interval_seconds": interval_seconds,
+        "next_run": next_run,
         "fork_headline": fork_headline,
         "anchor_height": anchor_height,
         "fork_tip": tip,
@@ -193,10 +195,11 @@ def write_census(nodes: List[dict], out_path: str, generated_ts: int,
                  fork_tip: Optional[int] = None, sensor_peers: Optional[list] = None,
                  fork_headline: str = "8-30 NYPost Deride And Conquer",
                  anchor_height: int = 961640, interval_seconds: int = 7200,
-                 all_time: int = 0, estimate: Optional[dict] = None) -> dict:
+                 all_time: int = 0, estimate: Optional[dict] = None,
+                 next_run: Optional[int] = None) -> dict:
     data = build_census(nodes, generated_ts, fork_tip, sensor_peers,
                         fork_headline, anchor_height, interval_seconds, all_time,
-                        estimate)
+                        estimate, next_run)
     with open(out_path, "w") as f:
         json.dump(data, f, separators=(",", ":"))
     append_history(out_path, data)
