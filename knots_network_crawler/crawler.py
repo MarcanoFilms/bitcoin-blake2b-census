@@ -366,7 +366,6 @@ class KnotsNetworkCrawler:
     async def _crawl_one(self, ip: str, port: int) -> None:
         """Perform full handshake + getaddr for one peer. Update DB."""
         node_key = f"{ip}:{port}"
-        start = time.perf_counter()
 
         # Per-transport budgets: .onion/.i2p are slow to establish, so they get a
         # longer connect/read window than clearnet (otherwise every darknet connect
@@ -395,6 +394,7 @@ class KnotsNetworkCrawler:
                 addr_recv_port=port,
                 start_height=0,
             )
+            sent_at = time.perf_counter()
             writer.write(version_msg)
             await writer.drain()
 
@@ -413,6 +413,10 @@ class KnotsNetworkCrawler:
                     break
 
                 if cmd == CMD_VERSION:
+                    # Latency = version round trip. Measured here, not at the end of
+                    # the session, which also includes the long wait for addresses.
+                    if latency is None:
+                        latency = (time.perf_counter() - sent_at) * 1000.0
                     try:
                         version_info = parse_version_payload(payload)
                         version_received = True
@@ -475,6 +479,11 @@ class KnotsNetworkCrawler:
                         timeout=4.5,
                     )
                 except (asyncio.TimeoutError, BitcoinProtocolError):
+                    # A peer that hung up fails every read instantly, without
+                    # yielding: retrying would freeze the event loop (and every
+                    # other peer's session) until the deadline.
+                    if reader.at_eof():
+                        break
                     # Send a ping to keep things alive / measure
                     if pings_sent < 2:
                         writer.write(build_ping())
@@ -499,9 +508,6 @@ class KnotsNetworkCrawler:
                     pass
                 elif cmd == CMD_PONG:
                     pass
-
-            # Measure latency as time to first successful response after connect
-            latency = (time.perf_counter() - start) * 1000.0
 
         except Exception as exc:
             self.progress("peer_error", {"ip": ip, "error": str(exc)[:80]})

@@ -329,9 +329,15 @@ class Database:
             return [(r["ip"], r["port"]) for r in await cur.fetchall()]
 
     async def set_fork(self, ip: str, port: int, is_fork: bool,
-                       verified_height: Optional[int] = None) -> None:
+                       verified_height: Optional[int] = None,
+                       latency_ms: Optional[float] = None) -> None:
         if not self._conn:
             await self.connect()
+        if latency_ms is not None:
+            await self._conn.execute(
+                "UPDATE nodes SET latency_ms = ? WHERE ip = ? AND port = ?",
+                (latency_ms, ip, port),
+            )
         # Stamp the determination time so the verify phase can skip re-probing
         # confirmed non-fork (plain Bitcoin-Knots) nodes for a cooldown window.
         if verified_height is not None:
